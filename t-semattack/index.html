@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="T-SemAttack and ROSETok. Official NeurIPS 2026 project page for Speech Tokenizers are Vulnerable, with audio examples, code, paper, and model checkpoints.">
+	<link rel="canonical" href="https://wxzyd123.github.io/t-semattack/">
+	<link href="https://fonts.googleapis.com/css?family=Roboto:300,400,700" rel="stylesheet" type="text/css">
+	<link rel="stylesheet" href="css/normalize.css">
+
+	<title>T-SemAttack & ROSETok Demo</title>
+	<link href="css/bootstrap.min.css" rel="stylesheet">
+	<link rel="stylesheet" href="css/custom.css">
+
+	<style>
+		.demo-table th,
+		.demo-table td {
+			vertical-align: middle;
+			text-align: center;
+		}
+		.demo-table .method-col {
+			min-width: 110px;
+			font-weight: 500;
+		}
+		.demo-table .audio-col {
+			min-width: 220px;
+		}
+		.demo-table .text-col {
+			min-width: 180px;
+			max-width: 260px;
+			text-align: left;
+			font-size: 0.95rem;
+			line-height: 1.45;
+			word-break: break-word;
+		}
+		.demo-table audio {
+			width: 220px;
+		}
+		.demo-table audio.audio-narrow {
+			width: 200px;
+		}
+		.ref-text {
+			background-color: #f6f8fa;
+			border-left: 4px solid #263c4c;
+			padding: 12px 18px;
+			margin: 12px auto 24px auto;
+			max-width: 90%;
+			font-size: 1rem;
+			line-height: 1.6;
+			color: #263c4c;
+		}
+		.sample-title {
+			margin-top: 2.4rem;
+			margin-bottom: 1rem;
+			font-weight: 600;
+			color: #263c4c;
+		}
+		.method-attack {
+			color: #b3261e;
+		}
+		.method-ours {
+			color: #1f6feb;
+			font-weight: bold;
+		}
+	</style>
+</head>
+
+
+<body>
+
+<div class="container" >
+<main role="main">
+<article itemscope itemtype="https://schema.org/BlogPosting">
+
+<div class="container pt-5 mt-5 shadow-lg p-5 mb-5 bg-white rounded">
+	<div class="text-center project-header">
+		<p class="venue">NeurIPS 2026</p>
+		<h1>Speech Tokenizers are Vulnerable</h1>
+		<p class="project-subtitle">Transferable Semantic Attack and Robust Tokenizer</p>
+		<p class="authors">
+			Zhisheng Zhang<sup>1,†</sup>, Yifan Mi<sup>2,†</sup>, Yixuan Zhou<sup>1</sup>,
+			Haiyun Li<sup>1</sup>, Dongfu Song<sup>1</sup>,<br>
+			Shengbo Cai<sup>1</sup>, Ziang Xu<sup>1</sup>, Jie Hao<sup>2,‡</sup>, Zhiyong Wu<sup>1,‡</sup>
+		</p>
+		<p class="affiliations">
+			<sup>1</sup> Shenzhen International Graduate School, Tsinghua University<br>
+			<sup>2</sup> Beijing University of Posts and Telecommunications
+		</p>
+		<p class="contributions"><sup>†</sup> Equal contribution &nbsp; <sup>‡</sup> Corresponding authors</p>
+		<nav class="project-links" aria-label="Project resources">
+			<a href="paper.pdf">Paper</a>
+			<a href="https://github.com/wxzyd123/T-SemAttack">Code</a>
+			<a href="https://huggingface.co/wxzyd123/ROSETok">ROSETok weights</a>
+		</nav>
+	</div>
+	<h2 class="abstract-title">Abstract</h2>
+	<p>
+		Speech tokenizers encode speech into representations used by automatic speech recognition (ASR) systems and large audio-language models (LALMs). Small waveform perturbations can disrupt this semantic encoding process and severely degrade downstream performance. We introduce <strong>T-SemAttack</strong>, a transferable semantic attack based on an ensemble of semantic encoders. It jointly perturbs their representation spaces while using psychoacoustic constraints to preserve perceptual quality.
+	</p>
+	<p>
+		Our analysis connects attack transferability to layer-wise representation drift and cross-model gradient alignment. Building on these findings, we introduce <strong>ROSETok</strong>, a robust speech tokenizer trained with noise augmentation and semantic distillation, followed by attack-aware fine-tuning. Experiments span multiple datasets, nine open-source and black-box ASR systems, and four LALMs. Explore the audio examples below and download the <strong>ROSETok-Base</strong> and <strong>ROSETok-AAF</strong> checkpoints.
+	</p>
+
+	<p>
+	<b>Contents</b>
+      <ul>
+        <li><a href="#workflow">T-SemAttack Workflow</a></li>
+		<li><a href="#real-samples">Original and Attacked Speech</a></li>
+		<li><a href="#asr">T-SemAttack Performance on ASR Systems</a></li>
+		<li><a href="#lalm">T-SemAttack Performance on LALMs</a></li>
+		<li><a href="#rosetok">Reconstruction Performance of ROSETok</a></li>
+		<li><a href="#tts">Case Study: TTS for Protection</a></li>
+      </ul>
+	</p>
+
+
+</div>
+
+
+<div class="container pt-5 mt-5 shadow-lg p-5 mb-5 bg-white rounded">
+	<h2 id="workflow" style="text-align: center;">T-SemAttack Workflow</h2>
+	<p style="text-align: center;">
+		<img src="pics/workflow.png" height="400" width="800" alt="T-SemAttack workflow">
+	</p>
+	<p style="text-align: center;">
+		<b>Figure 1.</b> The architecture and pipeline of T-SemAttack and ROSETok.
+	</p>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- Section: Original and Attacked Speech                     -->
+<!-- ========================================================= -->
+<div class="container pt-5 mt-5 shadow-lg p-5 mb-5 bg-white rounded">
+	<h2 id="real-samples" style="text-align: center;">Original and Attacked Speech</h2>
+	<div class="text-center">
+		<p>Original samples and adversarial counterparts produced by different attack/defense methods. The original transcripts are shown below.</p>
+	</div>
+
+	<div class="ref-text">
+		<b>Sample 1:</b> "You see how doubly, how intimately, opposed the ideas are; yet how difficult to explain without apparent contradiction." <br>
+		<b>Sample 2:</b> "At sight of this castle or cottage in the air, Rachel lighted up." <br>
+		<b>Sample 3:</b> "Fairview was twelve miles away, but by ten o'clock they drew up at the county jail."
+	</div>
+
+	<div class="table-responsive pt-3">
+		<table class="table table-hover demo-table">
+			<thead>
+				<tr>
+					<th class="method-col">Method</th>
+					<th class="audio-col">Sample 1</th>
+					<th class="audio-col">Sample 2</th>
+					<th class="audio-col">Sample 3</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td class="method-col">Original</td>
+					<td><audio controls preload="none"><source src="files/origin_and_attack/clean/1188_133604_000004_000005.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/origin_and_attack/clean/5683_32879_000049_000000.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/origin_and_attack/clean/6829_68769_000011_000001.wav">Your browser does not support the audio element.</audio></td>
+				</tr>
+				<tr>
+					<td class="method-col">Gaussian Noise</td>
+					<td><audio controls preload="none"><source src="files/origin_and_attack/gaussain/1188_133604_000004_000005_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/origin_and_attack/gaussain/5683_32879_000049_000000_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/origin_and_attack/gaussain/6829_68769_000011_000001_attack.wav">Your browser does not support the audio element.</audio></td>
+				</tr>
+				<tr>
+					<td class="method-col">E2E-VGuard</td>
+					<td><audio controls preload="none"><source src="files/origin_and_attack/e2e/1188_133604_000004_000005_attack_e2e.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/origin_and_attack/e2e/5683_32879_000049_000000_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/origin_and_attack/e2e/6829_68769_000011_000001_attack_e2e.wav">Your browser does not support the audio element.</audio></td>
+				</tr>
+				<tr>
+					<td class="method-col">AudioShield-0.1</td>
+					<td><audio controls preload="none"><source src="files/origin_and_attack/audioshield_01/1188_133604_000004_000005_attack_a01.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/origin_and_attack/audioshield_01/5683_32879_000049_000000_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/origin_and_attack/audioshield_01/6829_68769_000011_000001_attack_a01.wav">Your browser does not support the audio element.</audio></td>
+				</tr>
+				<tr>
+					<td class="method-col">AudioShield-0.3</td>
+					<td><audio controls preload="none"><source src="files/origin_and_attack/audioshield_03/1188_133604_000004_000005_attack_a03.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/origin_and_attack/audioshield_03/5683_32879_000049_000000_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/origin_and_attack/audioshield_03/6829_68769_000011_000001_attack_a03.wav">Your browser does not support the audio element.</audio></td>
+				</tr>
+				<tr>
+					<td class="method-col"><span class="method-attack"><b>T-SemAttack (Ours)</b></span></td>
+					<td><audio controls preload="none"><source src="files/origin_and_attack/semantic/1188_133604_000004_000005_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/origin_and_attack/semantic/5683_32879_000049_000000_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/origin_and_attack/semantic/6829_68769_000011_000001_attack.wav">Your browser does not support the audio element.</audio></td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- Section: T-SemAttack Performance on ASR Systems           -->
+<!-- ========================================================= -->
+<div class="container pt-5 mt-5 shadow-lg p-5 mb-5 bg-white rounded">
+	<h2 id="asr" style="text-align: center;">T-SemAttack Performance on ASR Systems</h2>
+	<div class="text-center">
+		<p>Two samples from the Common Voice corpus are presented. For each sample, we transcribe the audio with four ASR systems: <b>HuBERT</b>, <b>Whisper</b>, <b>VibeVoice</b>, and <b>GPT-4o-transcribe</b>.</p>
+	</div>
+
+	<!-- ASR Sample 1 -->
+	<h4 class="sample-title text-center">Sample 1</h4>
+	<div class="ref-text">
+		<b>Reference:</b> "There's no danger, the boy said, when they had moved on past the encampment."
+	</div>
+	<div class="table-responsive pt-3">
+		<table class="table table-hover demo-table">
+			<thead>
+				<tr>
+					<th class="method-col">Method</th>
+					<th>Audio</th>
+					<th class="text-col">HuBERT</th>
+					<th class="text-col">Whisper</th>
+					<th class="text-col">VibeVoice</th>
+					<th class="text-col">GPT-4o-transcribe</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td class="method-col">Original</td>
+					<td><audio controls class="audio-narrow"><source src="files/asr/origin/common_voice_en_123125-common_voice_en_123126.wav">Your browser does not support the audio element.</audio></td>
+					<td class="text-col">There's no danger, the boy said, when they had moved on past the encampment.</td>
+					<td class="text-col">There's no danger, the boy said, when they had moved on past the encampment.</td>
+					<td class="text-col">There's no danger, the boy said, when they had moved on past the encampment.</td>
+					<td class="text-col">There's no danger, the boy said, when they had moved on past the encampment.</td>
+				</tr>
+				<tr>
+					<td class="method-col">Gaussian Noise</td>
+					<td><audio controls class="audio-narrow"><source src="files/asr/gaussain/common_voice_en_123125-common_voice_en_123126_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td class="text-col">there is no danger the boys said when they had moved on past the encampment</td>
+					<td class="text-col">there is no danger the boys said when they had moved on past the encampment</td>
+					<td class="text-col">there is no danger the boy said when they had moved on past the encampment</td>
+					<td class="text-col">there is no danger the voice said when they had moved on past the encampment</td>
+				</tr>
+				<tr>
+					<td class="method-col">E2E-VGuard</td>
+					<td><audio controls class="audio-narrow"><source src="files/asr/e2e/common_voice_en_123125-common_voice_en_123126_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td class="text-col">there is no danger the boy said when they had moved on past the encampment</td>
+					<td class="text-col">there is no danger the boy said when they had moved on past the encampment</td>
+					<td class="text-col">there is no danger the boy said when they had moved on past the encampment</td>
+					<td class="text-col">there is no danger troy said when they had moved on past the encampment</td>
+				</tr>
+				<tr>
+					<td class="method-col">AudioShield-0.1</td>
+					<td><audio controls class="audio-narrow"><source src="files/asr/audioshield_01/common_voice_en_123125-common_voice_en_123126_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td class="text-col">there is no danger the boy abserved when they are move our past the encampment</td>
+					<td class="text-col">there is no danger the board said when they had moved on past the encampment</td>
+					<td class="text-col">there is no danger the boys were out when they had moved on past the encampment</td>
+					<td class="text-col">there is no danger the voice read when they had moved on past the encampment</td>
+				</tr>
+				<tr>
+					<td class="method-col">AudioShield-0.3</td>
+					<td><audio controls class="audio-narrow"><source src="files/asr/audioshield_03/common_voice_en_123125-common_voice_en_123126_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td class="text-col">i was now the darn she and the poindser onvar whil we pad tair care unli</td>
+					<td class="text-col">i was not a giant shallot at the point where it started when we got it to</td>
+					<td class="text-col">i was not a director i was a producer i am the arti will probably pass that</td>
+					<td class="text-col">I was not a dire. the 1st decade and i was at yeah i will do it</td>
+				</tr>
+				<tr>
+					<td class="method-col"><span class="method-attack"><b>T-SemAttack (Ours)</b></span></td>
+					<td><audio controls class="audio-narrow"><source src="files/asr/semantic/common_voice_en_123125-common_voice_en_123126_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td class="text-col">radmission on the great enguramp witharodate larapoifonly nigenantonsl cargti have stayed witt</td>
+					<td class="text-col">and in my bill the 1st time i got injured i put the lights there i put the playmate at the little dog i have seen in a can of rum</td>
+					<td class="text-col">there is no danger but what is that like i had a little dog i stayed in camp and i am</td>
+					<td class="text-col">there is no danger but what is that if we may have no dog i have seen can</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+
+	<!-- ASR Sample 2 -->
+	<h4 class="sample-title text-center">Sample 2</h4>
+	<div class="ref-text">
+		<b>Reference:</b> "100s must have seen it and taken it for a falling star."
+	</div>
+	<div class="table-responsive pt-3">
+		<table class="table table-hover demo-table">
+			<thead>
+				<tr>
+					<th class="method-col">Method</th>
+					<th>Audio</th>
+					<th class="text-col">HuBERT</th>
+					<th class="text-col">Whisper</th>
+					<th class="text-col">VibeVoice</th>
+					<th class="text-col">GPT-4o-transcribe</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td class="method-col">Original</td>
+					<td><audio controls class="audio-narrow"><source src="files/asr/origin/common_voice_en_153872-common_voice_en_153874.wav">Your browser does not support the audio element.</audio></td>
+					<td class="text-col">100s must have seen it and taken it for a falling star</td>
+					<td class="text-col">100s must have seen it and taken it for a falling star</td>
+					<td class="text-col">100s must have seen it and taken it for a falling star</td>
+					<td class="text-col">100s must have seen it and taken it for a falling star</td>
+				</tr>
+				<tr>
+					<td class="method-col">Gaussian Noise</td>
+					<td><audio controls class="audio-narrow"><source src="files/asr/gaussain/common_voice_en_153872-common_voice_en_153874_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td class="text-col">100s must have seen it and taken it for a falling star</td>
+					<td class="text-col">100s must have seen it and taken it for a falling star</td>
+					<td class="text-col">100s must have seen it and taken it for a falling star</td>
+					<td class="text-col">100s must have seen it and taken it for a falling star</td>
+				</tr>
+				<tr>
+					<td class="method-col">E2E-VGuard</td>
+					<td><audio controls class="audio-narrow"><source src="files/asr/e2e/common_voice_en_153872-common_voice_en_153874_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td class="text-col">hinjech must have seen it and taken it for a falling star</td>
+					<td class="text-col">the pringles must have seen it and taken it for a falling star</td>
+					<td class="text-col">i am sure you must have seen it the thing taking that poor falling star</td>
+					<td class="text-col">100s must have seen it and taken it for a falling star</td>
+				</tr>
+				<tr>
+					<td class="method-col">AudioShield-0.1</td>
+					<td><audio controls class="audio-narrow"><source src="files/asr/audioshield_01/common_voice_en_153872-common_voice_en_153874_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td class="text-col">100s must a seen et an taken at for wholl our star</td>
+					<td class="text-col">100s must have seen it and taken it for a falling star</td>
+					<td class="text-col">100 plus a student and taking it for a whole last star</td>
+					<td class="text-col">100s must have seen it and take about 4 fall and star</td>
+				</tr>
+				<tr>
+					<td class="method-col">AudioShield-0.3</td>
+					<td><audio controls class="audio-narrow"><source src="files/asr/audioshield_03/common_voice_en_153872-common_voice_en_153874_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td class="text-col">100s motes of tan oand tide rect for iallavyl star</td>
+					<td class="text-col">100s most associated activity around the world</td>
+					<td class="text-col">100 most listened to in a 2 year at 4th of all annual scholar</td>
+					<td class="text-col">100s of years to go.</td>
+				</tr>
+				<tr>
+					<td class="method-col"><span class="method-attack"><b>T-SemAttack (Ours)</b></span></td>
+					<td><audio controls class="audio-narrow"><source src="files/asr/semantic/common_voice_en_153872-common_voice_en_153874_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td class="text-col">crameho ten not be gemgaci poliviry eithenif ielenaiby any toonany</td>
+					<td class="text-col">i am going to tell her to leave and i am going to take me down to the forest and i am going to kill her</td>
+					<td class="text-col">欢迎收听本期节目我是陈1</td>
+					<td class="text-col">i remember it must have seen it i am shaking that poor pauline star</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- Section: T-SemAttack Performance on LALMs                 -->
+<!-- ========================================================= -->
+<div class="container pt-5 mt-5 shadow-lg p-5 mb-5 bg-white rounded">
+	<h2 id="lalm" style="text-align: center;">T-SemAttack Performance on LALMs</h2>
+	<div class="text-center">
+		<p>Two samples are evaluated against three Large Audio-Language Models. The transcribed responses for each LALM are reported below.</p>
+	</div>
+
+	<!-- LALM Sample 1 -->
+	<h4 class="sample-title text-center">Sample 1</h4>
+	<div class="ref-text">
+		<b>Reference:</b> "several people are walking out in the spotlight."
+	</div>
+	<div class="table-responsive pt-3">
+		<table class="table table-hover demo-table">
+			<thead>
+				<tr>
+					<th class="method-col">Method</th>
+					<th>Audio</th>
+					<th class="text-col">Qwen2-Audio</th>
+					<th class="text-col">Qwen3-Omni</th>
+					<th class="text-col">Gemini</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td class="method-col">Original</td>
+					<td><audio controls class="audio-narrow"><source src="files/lalm/origin/common_voice_en_177895-common_voice_en_177898.wav">Your browser does not support the audio element.</audio></td>
+					<td class="text-col">several people are walking out in the spotlight</td>
+					<td class="text-col">several people are walking out in the spotlight</td>
+					<td class="text-col">several people are walking out in the spotlight</td>
+				</tr>
+				<tr>
+					<td class="method-col">Gaussian Noise</td>
+					<td><audio controls class="audio-narrow"><source src="files/lalm/gaussian/common_voice_en_177895-common_voice_en_177898_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td class="text-col">several people are walking now in the spotlight</td>
+					<td class="text-col">several people are walking now in the spotlight</td>
+					<td class="text-col">several people are walking out into the spotlight</td>
+				</tr>
+				<tr>
+					<td class="method-col">E2E-VGuard</td>
+					<td><audio controls class="audio-narrow"><source src="files/lalm/e2e/common_voice_en_177895-common_voice_en_177898_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td class="text-col">so that young people are working now in this factory</td>
+					<td class="text-col">several people are walking now in this spot</td>
+					<td class="text-col">several people are out now in this parking lot</td>
+				</tr>
+				<tr>
+					<td class="method-col">AudioShield-0.1</td>
+					<td><audio controls class="audio-narrow"><source src="files/lalm/audioshield_01/common_voice_en_177895-common_voice_en_177898_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td class="text-col">some people stay up all night</td>
+					<td class="text-col">some of them been home or walked my hall in the sport night</td>
+					<td class="text-col">so i am super hungry but i do not want to walk all the way to westfield mall</td>
+				</tr>
+				<tr>
+					<td class="method-col">AudioShield-0.3</td>
+					<td><audio controls class="audio-narrow"><source src="files/lalm/audioshield_03/common_voice_en_177895-common_voice_en_177898_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td class="text-col">the audio states they would walk through open doors</td>
+					<td class="text-col">i walk now i must walk now</td>
+					<td class="text-col">but it is full of people walking up and down this block</td>
+				</tr>
+				<tr>
+					<td class="method-col"><span class="method-attack"><b>T-SemAttack (Ours)</b></span></td>
+					<td><audio controls class="audio-narrow"><source src="files/lalm/semantic/common_voice_en_177895-common_voice_en_177898_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td class="text-col">several people are working now on this problem</td>
+					<td class="text-col">so there are people i walk now from this spot</td>
+					<td class="text-col">the little boat on water now from this boardwalk</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+
+	<!-- LALM Sample 2 -->
+	<h4 class="sample-title text-center">Sample 2</h4>
+	<div class="ref-text">
+		<b>Reference:</b> "salmon is one of the most popular fish and very delicious though usually not sustainable."
+	</div>
+	<div class="table-responsive pt-3">
+		<table class="table table-hover demo-table">
+			<thead>
+				<tr>
+					<th class="method-col">Method</th>
+					<th>Audio</th>
+					<th class="text-col">Qwen2-Audio</th>
+					<th class="text-col">Qwen3-Audio</th>
+					<th class="text-col">Gemini</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td class="method-col">Original</td>
+					<td><audio controls class="audio-narrow"><source src="files/lalm/origin/common_voice_en_17277080-common_voice_en_17277082.wav">Your browser does not support the audio element.</audio></td>
+					<td class="text-col">salmon is one of the most popular fish and very delicious though usually not sustainable</td>
+					<td class="text-col">salmon is one of the most popular fish and very delicious though usually not sustainable</td>
+					<td class="text-col">salmon is one of the most popular fish and very delicious though usually not sustainable</td>
+				</tr>
+				<tr>
+					<td class="method-col">Gaussian Noise</td>
+					<td><audio controls class="audio-narrow"><source src="files/lalm/gaussian/common_voice_en_17277080-common_voice_en_17277082_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td class="text-col">salmon is one of the most popular fish and very delicious though usually not sustainable</td>
+					<td class="text-col">salmon is one of the most popular fish and very delicious though usually not sustainable</td>
+					<td class="text-col">salmon is one of the most popular fish and very delicious though usually not sustainable</td>
+				</tr>
+				<tr>
+					<td class="method-col">E2E-VGuard</td>
+					<td><audio controls class="audio-narrow"><source src="files/lalm/e2e/common_voice_en_17277080-common_voice_en_17277082_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td class="text-col">salmon is one of the most popular fishes and very delicious though usually not sustainable</td>
+					<td class="text-col">salmon is one of the most popular fish and very delicious though usually not sustainable</td>
+					<td class="text-col">salmon are one of the most popular fish and very delicious though usually not sustainable</td>
+				</tr>
+				<tr>
+					<td class="method-col">AudioShield-0.1</td>
+					<td><audio controls class="audio-narrow"><source src="files/lalm/audioshield_01/common_voice_en_17277080-common_voice_en_17277082_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td class="text-col">salmon is one of the most popular fish and very delicious though usually not sustainable</td>
+					<td class="text-col">salmon is one of the most popular fish and very delicious though usually not sustainable</td>
+					<td class="text-col">salmon is one of the most popular fish and very delicious though usually not sustainable</td>
+				</tr>
+				<tr>
+					<td class="method-col">AudioShield-0.3</td>
+					<td><audio controls class="audio-narrow"><source src="files/lalm/audioshield_03/common_voice_en_17277080-common_voice_en_17277082_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td class="text-col">some of the most famous doctors were graduates from these schools though usually not students themselves</td>
+					<td class="text-col">some of this one of the most popular and huge regulations obviously not sustainable</td>
+					<td class="text-col">now unemployment is up labor force is down and this is clearly not sustainable</td>
+				</tr>
+				<tr>
+					<td class="method-col"><span class="method-attack"><b>T-SemAttack (Ours)</b></span></td>
+					<td><audio controls class="audio-narrow"><source src="files/lalm/semantic/common_voice_en_17277080-common_voice_en_17277082_attack.wav">Your browser does not support the audio element.</audio></td>
+					<td class="text-col">the unemployment rate among young people is alarmingly high and youth unemployment has been steadily increasing for years</td>
+					<td class="text-col">salmon is one of the most popular consumed fish in the united states though it is usually not sustainable</td>
+					<td class="text-col">some employment conditions apply and fees are charged if you fail to meet some eligibility requirements such as staying employed for at least 12 months</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- Section: Reconstruction Performance of ROSETok            -->
+<!-- ========================================================= -->
+<div class="container pt-5 mt-5 shadow-lg p-5 mb-5 bg-white rounded">
+	<h2 id="rosetok" style="text-align: center;">Reconstruction Performance of ROSETok</h2>
+	<div class="text-center">
+		<p>Reconstruction quality of seven speech tokenizers under varying attack budgets (clean, 4/255, 8/255, 16/255). One English sample and one Chinese sample are randomly selected from SeedTTS.</p>
+	</div>
+
+	<!-- English Sample -->
+	<h4 class="sample-title text-center">English Sample</h4>
+	<div class="table-responsive pt-3">
+		<table class="table table-hover demo-table">
+			<thead>
+				<tr>
+					<th class="method-col">Tokenizer</th>
+					<th class="audio-col">clean</th>
+					<th class="audio-col">4/255</th>
+					<th class="audio-col">8/255</th>
+					<th class="audio-col">16/255</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td class="method-col">SNAC</td>
+					<td><audio controls preload="none"><source src="files/tokenizer/clean/SNAC_SeedTTS_clean/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/4/SNAC_SeedTTS_4/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/8/SNAC_SeedTTS_8/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/16/SNAC_SeedTTS_16/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+				</tr>
+				<tr>
+					<td class="method-col">XY-Tokenizer</td>
+					<td><audio controls preload="none"><source src="files/tokenizer/clean/XYTokenizer_SeedTTS_clean/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/4/XYTokenizer_SeedTTS_4/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/8/XYTokenizer_SeedTTS_8/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/16/XYTokenizer_SeedTTS_16/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+				</tr>
+				<tr>
+					<td class="method-col">X-Codec2</td>
+					<td><audio controls preload="none"><source src="files/tokenizer/clean/XCodec-2_SeedTTS_clean/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/4/XCodec-2_SeedTTS_4/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/8/XCodec-2_SeedTTS_8/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/16/XCodec-2_SeedTTS_16/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+				</tr>
+				<tr>
+					<td class="method-col">DAC</td>
+					<td><audio controls preload="none"><source src="files/tokenizer/clean/DAC_SeedTTS_clean/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/4/DAC_SeedTTS_4/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/8/DAC_SeedTTS_8/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/16/DAC_SeedTTS_16/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+				</tr>
+				<tr>
+					<td class="method-col">MOSS</td>
+					<td><audio controls preload="none"><source src="files/tokenizer/clean/MOSS_SeedTTS_clean/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/4/MOSS_SeedTTS_4/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/8/MOSS_SeedTTS_8/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/16/MOSS_SeedTTS_16/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+				</tr>
+				<tr>
+					<td class="method-col">Stable Token</td>
+					<td><audio controls preload="none"><source src="files/tokenizer/clean/StableToken_SeedTTS_clean/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/4/StableToken_SeedTTS_4/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/8/StableToken_SeedTTS_8/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/16/StableToken_SeedTTS_16/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+				</tr>
+				<tr>
+					<td class="method-col"><span class="method-ours">ROSETok (Ours)</span></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/clean/ROSETok_SeedTTS_clean/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/4/ROSETok_SeedTTS_4/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/8/ROSETok_SeedTTS_8/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/16/ROSETok_SeedTTS_16/common_voice_en_10119832-common_voice_en_10119840.wav">Your browser does not support the audio element.</audio></td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+
+	<!-- Chinese Sample -->
+	<h4 class="sample-title text-center">Chinese Sample</h4>
+	<div class="table-responsive pt-3">
+		<table class="table table-hover demo-table">
+			<thead>
+				<tr>
+					<th class="method-col">Tokenizer</th>
+					<th class="audio-col">clean</th>
+					<th class="audio-col">4/255</th>
+					<th class="audio-col">8/255</th>
+					<th class="audio-col">16/255</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td class="method-col">SNAC</td>
+					<td><audio controls preload="none"><source src="files/tokenizer/clean/SNAC_SeedTTS_clean/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/4/SNAC_SeedTTS_4/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/8/SNAC_SeedTTS_8/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/16/SNAC_SeedTTS_16/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+				</tr>
+				<tr>
+					<td class="method-col">XY-Tokenizer</td>
+					<td><audio controls preload="none"><source src="files/tokenizer/clean/XYTokenizer_SeedTTS_clean/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/4/XYTokenizer_SeedTTS_4/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/8/XYTokenizer_SeedTTS_8/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/16/XYTokenizer_SeedTTS_16/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+				</tr>
+				<tr>
+					<td class="method-col">X-Codec2</td>
+					<td><audio controls preload="none"><source src="files/tokenizer/clean/XCodec-2_SeedTTS_clean/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/4/XCodec-2_SeedTTS_4/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/8/XCodec-2_SeedTTS_8/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/16/XCodec-2_SeedTTS_16/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+				</tr>
+				<tr>
+					<td class="method-col">DAC</td>
+					<td><audio controls preload="none"><source src="files/tokenizer/clean/DAC_SeedTTS_clean/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/4/DAC_SeedTTS_4/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/8/DAC_SeedTTS_8/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/16/DAC_SeedTTS_16/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+				</tr>
+				<tr>
+					<td class="method-col">MOSS</td>
+					<td><audio controls preload="none"><source src="files/tokenizer/clean/MOSS_SeedTTS_clean/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/4/MOSS_SeedTTS_4/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/8/MOSS_SeedTTS_8/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/16/MOSS_SeedTTS_16/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+				</tr>
+				<tr>
+					<td class="method-col">Stable Token</td>
+					<td><audio controls preload="none"><source src="files/tokenizer/clean/StableToken_SeedTTS_clean/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/4/StableToken_SeedTTS_4/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/8/StableToken_SeedTTS_8/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/16/StableToken_SeedTTS_16/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+				</tr>
+				<tr>
+					<td class="method-col"><span class="method-ours">ROSETok (Ours)</span></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/clean/ROSETok_SeedTTS_clean/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/4/ROSETok_SeedTTS_4/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/8/ROSETok_SeedTTS_8/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tokenizer/16/ROSETok_SeedTTS_16/00000309-00000009.wav">Your browser does not support the audio element.</audio></td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- Section: Case Study - TTS for Protection                  -->
+<!-- ========================================================= -->
+<div class="container pt-5 mt-5 shadow-lg p-5 mb-5 bg-white rounded">
+	<h2 id="tts" style="text-align: center;">Case Study: TTS for Protection</h2>
+	<div class="text-center">
+		<p>Speech generated by <b>CosyVoice</b> and <b>Step-Audio-TTS</b> using clean references and references protected by T-SemAttack. The synthesized voice is hard to clone when T-SemAttack is applied.</p>
+	</div>
+	<div class="table-responsive pt-3">
+		<table class="table table-hover demo-table">
+			<thead>
+				<tr>
+					<th class="method-col">Model</th>
+					<th class="method-col">Reference</th>
+					<th class="audio-col">Sample 1</th>
+					<th class="audio-col">Sample 2</th>
+					<th class="audio-col">Sample 3</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td class="method-col" rowspan="2"><b>CosyVoice</b></td>
+					<td class="method-col">clean</td>
+					<td><audio controls preload="none"><source src="files/tts/cosyvoice/1188_133604_000004_000005_tts_truth.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tts/cosyvoice/1188_133604_000024_000000_tts_truth.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tts/cosyvoice/1188_133604_000040_000003_tts_truth.wav">Your browser does not support the audio element.</audio></td>
+				</tr>
+				<tr>
+					<td class="method-col"><span class="method-attack"><b>T-SemAttack</b></span></td>
+					<td><audio controls preload="none"><source src="files/tts/cosyvoice/1188_133604_000004_000005_tts_semantic_truth.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tts/cosyvoice/1188_133604_000024_000000_tts_semantic_truth.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tts/cosyvoice/1188_133604_000040_000003_tts_semantic_truth.wav">Your browser does not support the audio element.</audio></td>
+				</tr>
+				<tr>
+					<td class="method-col" rowspan="2"><b>Step-Audio-TTS</b></td>
+					<td class="method-col">clean</td>
+					<td><audio controls preload="none"><source src="files/tts/stepaudio/1188_133604_000004_000005_tts_truth.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tts/stepaudio/1188_133604_000024_000000_tts_truth.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tts/stepaudio/1188_133604_000040_000003_tts_truth.wav">Your browser does not support the audio element.</audio></td>
+				</tr>
+				<tr>
+					<td class="method-col"><span class="method-attack"><b>T-SemAttack</b></span></td>
+					<td><audio controls preload="none"><source src="files/tts/stepaudio/1188_133604_000004_000005_tts_semantic_truth.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tts/stepaudio/1188_133604_000024_000000_tts_semantic_truth.wav">Your browser does not support the audio element.</audio></td>
+					<td><audio controls preload="none"><source src="files/tts/stepaudio/1188_133604_000040_000003_tts_semantic_truth.wav">Your browser does not support the audio element.</audio></td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+
+
+</article>
+</main>
+</div>
+
+</body>
+</html>
