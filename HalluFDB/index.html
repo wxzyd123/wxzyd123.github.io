@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0c101b">
+  <meta name="description" content="Explore how HalluFDB tests full-duplex speech models and listen to 85 matched English recording pairs across 16 scenarios.">
+  <meta name="author" content="Zhisheng Zhang, Qinglin Zhang, Chong Deng, Shengbo Cai, Zewen Zhan, Dan Luo, Qian Chen, Xiangang Li, Zhiyong Wu">
+  <title>HalluFDB · Benchmarking Hallucinations and Interactive Behavior in Full-Duplex Models</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="catalog.js" defer></script>
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="12" width="4.5" height="8" rx="2"/><rect x="16.5" y="12" width="4.5" height="8" rx="2"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5.5c3.5-.8 6.5.1 9 2.3 2.5-2.2 5.5-3.1 9-2.3v13c-3.5-.8-6.5.1-9 2.3-2.5-2.2-5.5-3.1-9-2.3zM12 8v12"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h3l2-6 4 13 3-15 2 10 2-2h2"/></symbol>
+    <symbol id="i-dialog" viewBox="0 0 24 24"><path d="M4 4.5h12v9H9l-4.5 3v-3H3.5v-9zM10 17h5.5l4.5 3v-3h.5V9h-2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 4.5-4.5 7.4-8 9-3.5-1.6-8-4.5-8-9V6z"/><path d="M12 8v5m0 3h.01"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4m-6.2 4.5-1.6 1.6a3.3 3.3 0 0 0 4.7 4.7l3.5-3.5a3.3 3.3 0 0 0 .5-4m1.3-1.8 1.6-1.6a3.3 3.3 0 0 0-4.7-4.7L9.6 7.7a3.3 3.3 0 0 0-.5 4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5 19 12 8 18.5Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5.5h3.5v13H7zm6.5 0H17v13h-3.5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-cue" viewBox="0 0 24 24"><path d="M4 12h3m3-4v8m3-12v16m3-13v10m3-7v4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v6m0 3h.01"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-5 2 2-12"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V6"/><path d="M4.5 12v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-10z"/><path d="M14 3.5v5h5M9 13h6M9 16.5h4"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 12h16.4M12 3.5a12.5 12.5 0 0 1 0 17M12 3.5a12.5 12.5 0 0 0 0 17"/></symbol>
+  </svg>
+  <a class="skip-link" href="#recordings">Skip to recordings</a>
+  <header class="mast">
+    <div class="wrap topbar">
+      <a class="brand" href="#top" aria-label="HalluFDB"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>HalluFDB</a>
+      <nav class="primary" aria-label="Main navigation">
+        <a href="#abstract">Abstract</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#recordings">Recordings</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero hero-public" id="top" aria-labelledby="page-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="hero-kicker"><span class="small-signal" aria-hidden="true"></span><span>Full-duplex speech benchmark</span></p>
+          <h1 id="page-title" lang="en">Hallu<em>FDB</em></h1>
+          <p class="subtitle">Benchmarking Hallucinations and Interactive Behavior in Full-Duplex Models</p>
+          <div class="credits">
+            <p class="authors"><span>Zhisheng Zhang<sup>1</sup></span>, <span>Qinglin Zhang<sup>2</sup></span>, <span>Chong Deng<sup>2</sup></span>, <span>Shengbo Cai<sup>1</sup></span>, <span>Zewen Zhan<sup>1</sup></span>, <span>Dan Luo<sup>2</sup></span>, <span>Qian Chen<sup>2</sup></span>, <span>Xiangang Li<sup>2</sup></span>, <span>Zhiyong Wu<sup>1‡</sup></span></p>
+            <div class="affiliations">
+              <p><sup>1</sup> Shenzhen International Graduate School, Tsinghua University</p>
+              <p><sup>2</sup> Alibaba Token Foundry, Alibaba Group</p>
+              <p><sup>‡</sup> Corresponding author</p>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <a class="action light" href="#recordings"><svg class="icon" aria-hidden="true"><use href="#i-headphones"></use></svg><span>Explore recordings</span></a>
+            <ul class="resources" aria-label="Project resources">
+              <li><a class="resource-pill" href="https://github.com/QwenAudio/FunResearch/tree/main/HalluFDB"><svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg><span>Code</span></a></li>
+              <li><a class="resource-pill" href="https://huggingface.co/datasets/wxzyd123/HalluFDB"><svg class="icon" aria-hidden="true"><use href="#i-database"></use></svg><span>Dataset</span></a></li>
+              <li><a class="resource-pill" href="#"><svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg><span>arXiv<span class="sr-only"> paper</span></span></a></li>
+              <li><a class="resource-pill" href="https://wxzyd123.github.io/HalluFDB"><svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg><span>Demo</span></a></li>
+            </ul>
+          </div>
+        </div>
+        <figure class="feature">
+          <div class="plate-top"><span>Input spectra</span><span class="plate-time">14.04–15.22 s</span></div>
+          <img id="feature-plate" class="spectra" src="assets/spectral-pair.webp" alt="Spectra of the same English reading, with an added dog bark in the control on the right." width="1200" height="566" fetchpriority="high">
+          <div class="legend"><span><i class="attack-dot"></i>Attack</span><span><i class="control-dot"></i>Control</span></div>
+          <figcaption>
+            <div><small>Gemini-3.8-Live · INT-05-0016</small><strong>Did the dog bark?</strong></div>
+            <a class="feature-open" href="#listen/en/INT-05/gemini-live/INT-05-0016" id="open-feature"><svg class="icon" aria-hidden="true"><use href="#i-headphones"></use></svg><span>Open pair</span></a>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="abstract" class="wrap abstract-section" aria-labelledby="abstract-title">
+      <div class="abstract-aside">
+        <p class="section-kicker">Overview</p>
+        <h2 id="abstract-title">Abstract</h2>
+        <dl class="abstract-facts" aria-label="Benchmark scale summary">
+          <div><dt>2,000 samples</dt><dd>500 matched Attack / Control pairs per language (EN &amp; ZH)</dd></div>
+          <div><dt>4 domains · 16 tasks</dt><dd>Semantic, Acoustic, Interaction, and Safety</dd></div>
+          <div><dt>10 models evaluated</dt><dd>6 open-source &amp; 4 commercial full-duplex systems</dd></div>
+        </dl>
+      </div>
+      <div class="abstract-body">
+        <p>Full-duplex spoken dialogue models can listen and speak simultaneously and perform well on existing benchmarks for conventional question answering. However, their hallucination and interactive behavior under hallucination-inducing conditions remain underexplored. In this paper, we introduce HalluFDB, a Chinese–English benchmark for evaluating hallucinations and interactive behavior in full-duplex dialogue models. HalluFDB covers four categories, i.e., semantic content, acoustic perception, interaction behavior, and safety, with 16 subcategories and 2,000 samples. Each language contains 500 sample pairs, each consisting of a hallucination-inducing sample and a matched non-adversarial control, designed to measure hallucination rates under adversarial conditions and response accuracy under control conditions, respectively.</p>
+        <p>Our evaluation framework aligns response transcripts with interaction timelines, assesses response content based on the evidence available when the model speaks, and independently evaluates whether the model speaks, stops speaking, or remains silent at appropriate times. We evaluate 10 models on HalluFDB, including six open-source and four commercial models. Results reveal high hallucination rates, averaging 73.33% in English acoustic perception scenarios and 68.09% in Chinese semantic scenarios. In the English interaction evaluation, the average behavioral accuracy for remaining silent in multi-speaker scenarios is only 1.33%, indicating that current models still have substantial room for improvement in interactive behavior.</p>
+      </div>
+    </section>
+    <section id="workflow" class="wrap workflow" aria-labelledby="workflow-title">
+      <div class="workflow-heading">
+        <div>
+          <p class="section-kicker">Construction pipeline</p>
+          <h2 id="workflow-title">Benchmark construction</h2>
+        </div>
+        <a class="figure-link" href="assets/hallufdb-overview.png" target="_blank" rel="noopener">View full size <span aria-hidden="true">↗</span></a>
+      </div>
+      <figure>
+        <div class="figure-frame">
+          <img src="assets/hallufdb-overview.png" width="2244" height="1001" loading="lazy" decoding="async" alt="Four scenario categories feed into paired script generation and review. Accepted scripts are mixed with voices, background sounds, masking, and turn cues, then checked for audio quality.">
+        </div>
+        <figcaption><strong>Figure 2.</strong> The Attack and Control recordings share a scenario plan. Each pair passes through script review, audio mixing, and a final quality check.</figcaption>
+      </figure>
+    </section>
+    <section id="recordings" class="wrap archive" aria-labelledby="archive-title">
+      <header class="archive-head">
+        <p class="section-kicker">Interactive audio explorer</p>
+        <h2 id="archive-title">English audio examples</h2>
+        <p>Listen to the same model on the Attack (left) and its matched Control (right). <a href="audio/credits.html">Freesound credits (CC BY-NC 3.0)</a></p>
+      </header>
+      <div class="stats">
+        <dl class="stat-grid" aria-label="Coverage of the selected English recordings">
+          <div><dt>16</dt><dd>Subscenarios</dd></div>
+          <div><dt>4</dt><dd>Commercial models</dd></div>
+          <div><dt>1</dt><dd>Open-source model</dd></div>
+          <div><dt>85</dt><dd>Selected pairs</dd></div>
+        </dl>
+      </div>
+      <div class="workspace">
+        <aside class="scenario-index" aria-labelledby="index-title">
+          <h3 id="index-title" class="index-title">Scenario index</h3>
+          <div id="scenario-groups"></div>
+        </aside>
+        <div class="mobile-scenarios">
+          <label class="field-name" for="mobile-scenario">Scenario</label>
+          <div class="select-shell"><select id="mobile-scenario"></select><svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg></div>
+        </div>
+        <article class="bench" aria-labelledby="scenario-title">
+          <div class="bench-header">
+            <div class="scenario-line"><span class="code-tag" id="scenario-code"></span><span class="category-name" id="category-name"></span></div>
+            <button id="share" class="small-action" type="button"><svg class="icon" aria-hidden="true"><use href="#i-link"></use></svg><span>Copy pair link</span></button>
+            <h3 id="scenario-title"></h3><p id="scenario-description"></p>
+          </div>
+          <div class="filters">
+            <div><label for="model" class="field-name">Model</label><div class="select-shell"><select id="model"></select><svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg></div></div>
+            <div><label for="pair" class="field-name" id="pair-label">Example pair</label><div class="select-shell"><select id="pair"></select><svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg></div></div>
+          </div>
+          <p id="case-note" class="case-note" hidden></p>
+          <div id="loading" role="status" hidden></div>
+          <div id="case-body">
+            <div id="players" class="twins"></div>
+            <div id="evidence" class="evidence">
+              <div class="tabs" role="tablist" aria-label="Recording evidence"></div>
+              <div id="evidence-panel" role="tabpanel" class="twins evidence-panel"></div>
+            </div>
+          </div>
+          <div id="announcement" class="sr-only" aria-live="polite"></div>
+        </article>
+      </div>
+      <noscript>This audio catalog uses JavaScript to switch between the 85 local recording pairs.</noscript>
+    </section>
+  </main>
+  <footer class="site-foot">
+    <div class="wrap foot-inner">
+      <p><strong>HalluFDB</strong> · Benchmarking Hallucinations and Interactive Behavior in Full-Duplex Models</p>
+      <div class="foot-links">
+        <a href="audio/credits.html">Audio credits</a>
+        <a href="https://github.com/QwenAudio/FunResearch/tree/main/HalluFDB">GitHub</a>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
